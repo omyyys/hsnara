@@ -19,10 +19,10 @@ def cases(folder, *backends):
         raise pytest.UsageError(f"Missing fixture directory: {directory}")
     suffix = ".err" if folder.startswith("errors/") else ".txt"
     for expected in directory.glob(f"*{suffix}"):
-        if not expected.with_suffix(".sbpl").is_file():
+        if not expected.with_suffix(".nara").is_file():
             raise pytest.UsageError(f"Missing source for {expected}")
 
-    for source in sorted(directory.glob("*.sbpl")):
+    for source in sorted(directory.glob("*.nara")):
         for backend in backends:
             yield pytest.param((source, backend), id=f"{backend}-{source.stem}",
                                marks=getattr(pytest.mark, backend))
@@ -51,7 +51,7 @@ def error_case(request):
 @pytest.fixture(scope="session")
 def compiler(tmp_path_factory):
     build = tmp_path_factory.mktemp("compiler")
-    binary = build / "hssbpl"
+    binary = build / "hsnara"
     (build / "std").symlink_to(ROOT / "std", target_is_directory=True)
     subprocess.run(
         ["make", f"BUILD_DIR={build}"],
@@ -61,7 +61,7 @@ def compiler(tmp_path_factory):
 
 
 @pytest.fixture
-def run_sbpl(tmp_path, compiler):
+def run_nara(tmp_path, compiler):
     def run(source, backend, *flags):
         work = tmp_path / backend
         work.mkdir()

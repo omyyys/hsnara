@@ -10,8 +10,8 @@ import Typecheck (typecheckProgram)
 
 frontend :: String -> IO Program
 frontend source = do
-    toks <- lexer "runtime.sbpl" source >>= either fail pure
-    program <- either fail pure (parseProgram "runtime.sbpl" toks)
+    toks <- lexer "runtime.nara" source >>= either fail pure
+    program <- either fail pure (parseProgram "runtime.nara" toks)
     either (fail . show) pure (typecheckProgram program)
 
 run :: Program -> Evaluation ExecutionResult

@@ -1,0 +1,6 @@
+include "stdio.nara"
+include "stdio.nara"
+include "string.nara"
+include "string.nara"
+
+"Success" puts

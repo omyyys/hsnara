@@ -11,8 +11,8 @@ import pytest
 ])
 def guest(request, compiler, tmp_path):
     def start(source, *arguments):
-        path = tmp_path / "guest.sbpl"
-        path.write_text('include "stdio.sbpl"\n' + source + '\n')
+        path = tmp_path / "guest.nara"
+        path.write_text('include "stdio.nara"\n' + source + '\n')
         env = {"EXAMPLE": "controlled"}
         if request.param == "native":
             subprocess.run([compiler, "--silent", path.name], check=True,
@@ -142,9 +142,9 @@ def test_time(guest):
 def test_relative_include(guest, tmp_path):
     sub = tmp_path / "sub"
     sub.mkdir()
-    (sub / "entry.sbpl").write_text('include "value.sbpl"\n')
-    (sub / "value.sbpl").write_text('func answer : int64 in 42 end\n')
-    check(guest('include "sub/entry.sbpl"\ninclude "sub/value.sbpl"\nanswer print'), b"42\n")
+    (sub / "entry.nara").write_text('include "value.nara"\n')
+    (sub / "value.nara").write_text('func answer : int64 in 42 end\n')
+    check(guest('include "sub/entry.nara"\ninclude "sub/value.nara"\nanswer print'), b"42\n")
 
 
 def test_exec_replaces_guest(guest, tmp_path):
@@ -171,11 +171,11 @@ def test_open_and_close(guest, tmp_path):
 
 
 def test_struct_include(guest, tmp_path):
-    (tmp_path / "point.sbpl").write_text("struct Point in x int64 y int64 end\n")
+    (tmp_path / "point.nara").write_text("struct Point in x int64 y int64 end\n")
     check(guest("""
         var p Point
-        include "point.sbpl"
-        include "point.sbpl"
+        include "point.nara"
+        include "point.nara"
         p Point.y 42 !!
         p Point.y ?? print
     """), b"42\n")

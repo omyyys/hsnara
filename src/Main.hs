@@ -67,13 +67,13 @@ main = do
     args <- getArgs
     let (options, rest) = break (== "--") args
         guestArgs = drop 1 rest
-    (opts, filename) <- either (die . ("hssbpl: " ++)) pure (parse_options options)
+    (opts, filename) <- either (die . ("hsnara: " ++)) pure (parse_options options)
     when (not (opt_interpret opts) && not (null rest)) $
-        die "hssbpl: guest arguments require --interpret"
+        die "hsnara: guest arguments require --interpret"
     when (opt_interpret opts && (opt_unsafe opts || opt_run opts)) $
-        die "hssbpl: --interpret cannot be combined with --run (-r) or --unsafe"
+        die "hsnara: --interpret cannot be combined with --run (-r) or --unsafe"
     when (opt_interpret opts && isJust (opt_output opts)) $
-        die "hssbpl: --interpret cannot be combined with --output (-o)"
+        die "hsnara: --interpret cannot be combined with --output (-o)"
 
     source <- readFile filename
     tokens <- lexer filename source
@@ -90,14 +90,14 @@ main = do
         if opt_unsafe opts
         then either (error . show) pure (lowerUnsafe parsed_prog)
         else do
-            log_msg opts $ "hssbpl: " ++ filename ++ ": checking types"
+            log_msg opts $ "hsnara: " ++ filename ++ ": checking types"
             case typecheckProgram parsed_prog of
                 Left e  -> error (show e)
                 Right p -> pure p
 
     if opt_interpret opts
         then do
-            log_msg opts $ "hssbpl: " ++ filename ++ ": running in interpreter mode"
+            log_msg opts $ "hsnara: " ++ filename ++ ": running in interpreter mode"
             vars <- Env.getEnvironment
             let argv = map (UTF8.encodeUtf8 . Text.pack) (filename:guestArgs)
                 envp = [k <> B.pack "=" <> v | (k,v) <- vars]
@@ -106,7 +106,7 @@ main = do
 
 compile :: Options -> FilePath -> Program -> IO ()
 compile opts filename checked_prog = do
-    log_msg opts $ "hssbpl: " ++ filename ++ ": generating NASM"
+    log_msg opts $ "hsnara: " ++ filename ++ ": generating NASM"
 
     let nasm_code = generateNASMx86_64 checked_prog
         exe_file  = fromMaybe (dropExtension filename) (opt_output opts)
@@ -116,13 +116,13 @@ compile opts filename checked_prog = do
     source <- canonicalizePath filename
     outputs <- mapM canonicalizePath [exe_file, asm_file, obj_file]
     when (source `elem` outputs) $
-        die "hssbpl: output would overwrite the input file"
+        die "hsnara: output would overwrite the input file"
     writeFile asm_file nasm_code
 
     callProcess "nasm" ["-felf64", "-g", "-o", obj_file, asm_file]
     callProcess "ld"   [obj_file, "-o", exe_file]
 
-    log_msg opts $ "hssbpl: " ++ filename ++ ": compilation successful"
+    log_msg opts $ "hsnara: " ++ filename ++ ": compilation successful"
 
     removeFile obj_file
     when (opt_no_asm opts) $ removeFile asm_file

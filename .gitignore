@@ -5,8 +5,8 @@
 *.md
 !README.md
 
-sbpl_cloc.txt
-*main.sbpl
+nara_cloc.txt
+*main.nara
 test.txt
 *.asm
 

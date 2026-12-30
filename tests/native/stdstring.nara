@@ -1,0 +1,42 @@
+include "stdio.nara"
+include "string.nara"
+
+declare str char 20
+
+str "Hello" 6 memcpy 
+str puts
+
+str 97 9 memset
+str 9 '\0' char$$
+str puts
+
+str strlen print
+
+str 0 20 memset
+
+str "Hello" 6 memmove
+str puts
+
+"Hello!" "Hello?" 5 memeq? print
+str 'l' int64 5 memchr ptr@char str - print
+str 'o' int64 5 memchr ptr@char str - print
+str 'l' strrchr str - print
+str 'o' strrchr str - print
+
+str ", World!" strcat
+str puts
+
+str "Hello, World!" streq? print
+
+str "World" strstr str - print
+"Hello, World!" "Hello" strsubstr? print
+"Hello, World!" "Hello!" strsubstr? print
+
+"Hello, World!" let s1
+s1 ",!?." strpbrk s1 - print
+
+"babbcabctabcca" let s2
+s2 "abc" strspn print
+
+"rstsrsabcsrtrs" let s3
+s3 "abc" strcspn print

@@ -1,0 +1,15 @@
+include "math.nara"
+
+define eps_tol 0.0000001
+define rough_tol 0.0001
+
+func float_equal float64 float64 float64 : bool in
+    let tol
+    - absf64 tol <  
+end
+
+3.4 ln exp 3.4 eps_tol float_equal print
+12.5 exp ln 12.5 eps_tol float_equal print  
+6.44 atan tan 6.44 rough_tol float_equal print
+0.8435 acos cos 0.8435 rough_tol float_equal print
+0.8435 asin sin 0.8435 rough_tol float_equal print
